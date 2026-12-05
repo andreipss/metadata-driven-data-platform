@@ -27,7 +27,7 @@ dev = [
 
 [tool.uv.build-backend]
 module-name = "metadata_platform"
-source-include = ["schemas/mdp/v1alpha1/*.json"]
+source-include = ["schemas/mdp/v1alpha1/*.json", "schemas/manifest/v1/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -2,7 +2,7 @@
 
 ## Environment and checks
 
-Use uv and Python 3.12. The initial compatibility range covers the 3.12 series. Expand it with a CI matrix after checking integrations. Use the repository root for all Make targets. The development group holds test and static-analysis tools. The CLI uses Typer, PyYAML and Pydantic v2. The schema drift test regenerates both JSON Schemas in a temporary directory.
+Use uv and Python 3.12. The initial compatibility range covers the 3.12 series. Expand it with a CI matrix after checking integrations. Use the repository root for all Make targets. The development group holds test and static-analysis tools. The CLI uses Typer, PyYAML and Pydantic v2. The schema drift test regenerates the authored and compiled JSON Schemas in a temporary directory.
 
 | Command | Effect |
 | --- | --- |
@@ -12,8 +12,8 @@ Use uv and Python 3.12. The initial compatibility range covers the 3.12 series. 
 | `make lint` / `make format-check` | Run read-only Ruff checks. |
 | `make format` | Apply Ruff formatting. |
 | `make typecheck` | Run strict mypy on production code and tests. |
-| `make smoke` | Run CLI help, version and validation against local and dev examples. |
-| `make schemas` | Regenerate both checked-in JSON Schema files. |
+| `make smoke` | Exercise help, version, validation, compile, plan and inspect. Writes the default local manifest. |
+| `make schemas` | Regenerate the two authored schemas and manifest v1 schema. |
 | `make check` / `make build` | Run the quality suite / create wheel and sdist under `dist/`. |
 | `uv run --locked pre-commit install` | Enable local hooks in this clone. |
 | `uv run --locked pre-commit run --all-files` | Check tracked Python files with the project's Ruff installation. |
@@ -32,13 +32,20 @@ Successful output goes to stdout. Validation failures produce file and field dia
 
 From any working directory, pass the registry directory with `--config`. The reader discovers YAML files recursively and checks their paths against the identities they declare. With `--env`, the sibling `environments/<name>.yaml` supplies location and database bindings. The destinations referenced by two different database keys can still collide if both keys refer to the same physical table. Checks use only registry files and never open the declared data locations.
 
-Proposed commands below require separate implementation and tests. Use exit 1 for validation or execution failure and exit 2 for argument errors. Diagnostics should identify the product, file and field when applicable. Standard Python logging should emit runtime diagnostics to stderr and keep machine-readable stdout clean. A structured logging format becomes useful when execution events exist.
+Compilation, planning and inspection require `--env NAME` and accept the same optional `--config PATH`. All three resolve and validate the entire registry. A conflicted sibling also fails a request to inspect a product. Domain errors and I/O failures use stderr and exit 1. Missing arguments and option errors exit 2. Success exits 0.
+
+| Interface | Stdout | Filesystem effect |
+| --- | --- | --- |
+| `mdp compile --env NAME [--output-dir DIR]` | Product count, environment and manifest path | Writes `DIR/manifest.NAME.json` atomically. Default directory is `artifacts` under the invocation directory. |
+| `mdp plan --env NAME [--json]` | Desired actions in text or a complete JSON plan document | Read-only. Compiles current inputs in memory. |
+| `mdp inspect DOMAIN.NAME --env NAME` | One complete compiled product as JSON | Read-only. Compiles current inputs in memory. |
+
+Only JSON goes to stdout in machine-readable modes. To consume a previously published file, use the Python manifest reader. [Manifest specification and examples](compiled-manifest.md)
+
+Future commands require separate implementation and tests.
 
 | Proposed interface | Input and output contract | Side effects |
 | --- | --- | --- |
-| `compile --env NAME` | Resolve registry and environment, emit deterministic manifests and report their paths. | Write generated artifacts to a designated directory. |
-| `plan --env NAME` | Print a logical plan from the IR. | Read-only and offline. |
-| `inspect DOMAIN.NAME --env NAME` | Print one resolved product or fail on unknown identity. | Read-only and offline. |
 | `ingest DOMAIN.NAME --env NAME` | Run an explicit ingestion batch and return a batch summary. | Data and audit/checkpoint writes in the selected environment. |
 | `demo --env local` | Generate synthetic input and execute the local example. | Local files and database writes under the demo root. |
 

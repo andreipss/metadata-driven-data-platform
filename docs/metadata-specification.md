@@ -51,3 +51,7 @@ Local paths are repository-relative POSIX paths. Each segment uses ASCII letters
 ## Versioning and implementation gates
 
 The API version evolves independently of the Python distribution. Alpha permits reviewed breaking changes accompanied by a changelog entry, examples and migration guidance. Once stable, a version must continue to accept previously valid documents with the same meaning. Add optional properties with compatible defaults or introduce a new API version. Reject future versions explicitly. Regenerate both checked-in schemas with `make schemas`. Review schema diffs alongside model changes. Semantic constraints spanning files or fields also require executable validation.
+
+## Handoff to the compiler
+
+Phase 2 consumes the validated product and its selected environment bindings. It carries reference names alongside portable resolved locations, preserves column and composite-key order, and combines declared and schema-derived tests into effective quality requirements. Downstream consumers read the versioned artifact. The authored API remains `mdp/v1alpha1`. [Compiled manifest v1](compiled-manifest.md)

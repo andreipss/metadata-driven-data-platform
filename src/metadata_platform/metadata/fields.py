@@ -98,3 +98,8 @@ def cron(value: str) -> str:
             if start != "*" and not low <= int(start) <= int(end or start) <= high:
                 raise ValueError(f"cron range must be ordered within {low}..{high}")
     return value
+
+
+def validate_scale(precision: int, scale: int) -> None:
+    if scale > precision:
+        raise ValueError("scale must be less than or equal to precision")

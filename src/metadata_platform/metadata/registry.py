@@ -3,10 +3,12 @@
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ValidationError
 
 from .fields import IDENTIFIER
+from .identity import DestinationKey
 from .loader import MetadataError, field_path, read_yaml
 from .models import Database, DataProduct, DuckDB, Environment, Filesystem
 
@@ -15,6 +17,20 @@ from .models import Database, DataProduct, DuckDB, Environment, Filesystem
 class ResolvedBindings:
     source_prefix: str
     database: Database
+    source_type: Literal["filesystem", "s3"]
+
+
+@dataclass(frozen=True)
+class ResolvedProduct:
+    product: DataProduct
+    bindings: ResolvedBindings
+
+
+@dataclass(frozen=True)
+class ResolvedRegistry:
+    metadata_api_version: Literal["mdp/v1alpha1"]
+    environment: str
+    products: tuple[ResolvedProduct, ...]
 
 
 def resolve(product: DataProduct, environment: Environment) -> ResolvedBindings:
@@ -35,7 +51,7 @@ def resolve(product: DataProduct, environment: Environment) -> ResolvedBindings:
         )
     location = locations[source.location_ref]
     base = location.path + "/" if isinstance(location, Filesystem) else location.uri
-    return ResolvedBindings(base + source.prefix, databases[dest.database_ref])
+    return ResolvedBindings(base + source.prefix, databases[dest.database_ref], location.type)
 
 
 def _input_path(document: object, location: tuple[str | int, ...]) -> str:
@@ -110,12 +126,13 @@ def _environment(root: Path, name: str) -> Environment:
     return env
 
 
-def validate_registry(root: Path, env: str | None = None) -> list[DataProduct]:
-    """Validate all YAML products and optionally bind the sibling environments/<env>.yaml."""
-    environment = _environment(root.parent / "environments", env) if env is not None else None
+def _registry(
+    root: Path, environment: Environment | None
+) -> tuple[list[DataProduct], list[ResolvedProduct]]:
+    resolved: list[ResolvedProduct] = []
     products: list[DataProduct] = []
     identities: dict[str, Path] = {}
-    tables: dict[tuple[str, str, str, str], Path] = {}
+    tables: dict[DestinationKey, Path] = {}
     errors: list[str] = []
     for path in _files(root):
         try:
@@ -140,13 +157,28 @@ def validate_registry(root: Path, env: str | None = None) -> list[DataProduct]:
             db = binding.database
             database = db.path if isinstance(db, DuckDB) else db.database
             dest = product.spec.destination
-            key = (db.type, database, dest.schema_name, dest.table)
+            key = DestinationKey(db.type, database, dest.schema_name, dest.table)
             first = tables.setdefault(key, path)
             if first != path:
                 errors.append(
                     f"{path}: $.spec.destination: table {'.'.join(key)} also targeted by {first}"
                 )
+            resolved.append(ResolvedProduct(product, binding))
         products.append(product)
     if errors:
         raise MetadataError("\n".join(errors))
+    return products, resolved
+
+
+def validate_registry(root: Path, env: str | None = None) -> list[DataProduct]:
+    """Validate all products and optionally check the selected environment."""
+    environment = _environment(root.parent / "environments", env) if env is not None else None
+    products, _ = _registry(root, environment)
     return products
+
+
+def resolve_registry(root: Path, env: str) -> ResolvedRegistry:
+    """Return each validated definition paired with its checked environment bindings."""
+    environment = _environment(root.parent / "environments", env)
+    _, resolved = _registry(root, environment)
+    return ResolvedRegistry(environment.api_version, environment.metadata.name, tuple(resolved))

@@ -28,3 +28,8 @@ jobs:
           mdp-wheel/bin/mdp --help
           mdp-wheel/bin/mdp --version
           mdp-wheel/bin/mdp validate --config "$GITHUB_WORKSPACE/configs/data_products" --env local
+          registry="$GITHUB_WORKSPACE/configs/data_products"
+          mdp-wheel/bin/mdp compile --config "$registry" --env local
+          cmp artifacts/manifest.local.json "$GITHUB_WORKSPACE/tests/fixtures/compiled/manifest.local.json"
+          mdp-wheel/bin/mdp plan --config "$registry" --env dev --json
+          mdp-wheel/bin/mdp inspect ecommerce.orders --config "$registry" --env local

@@ -1,0 +1,112 @@
+{
+  "data_products": [
+    {
+      "columns": [
+        {
+          "name": "order_id",
+          "nullable": false,
+          "type": "string"
+        },
+        {
+          "name": "customer_id",
+          "nullable": false,
+          "type": "string"
+        },
+        {
+          "name": "order_amount",
+          "nullable": false,
+          "precision": 18,
+          "scale": 2,
+          "type": "decimal"
+        },
+        {
+          "name": "currency",
+          "nullable": false,
+          "type": "string"
+        },
+        {
+          "name": "order_timestamp",
+          "nullable": false,
+          "type": "timestamp"
+        },
+        {
+          "name": "updated_at",
+          "nullable": false,
+          "type": "timestamp"
+        }
+      ],
+      "description": "Customer order transactions",
+      "destination": {
+        "database_name": "ecommerce_dev",
+        "database_ref": "ecommerce",
+        "provider": "snowflake",
+        "schema_name": "bronze",
+        "table": "orders"
+      },
+      "domain": "ecommerce",
+      "governance": {
+        "classification": "internal",
+        "retention_days": 365
+      },
+      "identity": "ecommerce.orders",
+      "ingestion": {
+        "mode": "incremental",
+        "on_schema_change": "fail",
+        "strategy": "file_based"
+      },
+      "name": "orders",
+      "orchestration": {
+        "retries": 3,
+        "retry_delay_seconds": 60,
+        "schedule": "0 * * * *",
+        "timezone": "UTC"
+      },
+      "owner": "commerce_analytics",
+      "primary_key": [
+        "order_id"
+      ],
+      "quality": {
+        "accepted_values": [
+          {
+            "column": "currency",
+            "values": [
+              "EUR",
+              "GBP",
+              "USD"
+            ]
+          }
+        ],
+        "freshness": {
+          "column": "updated_at",
+          "max_age_minutes": 120
+        },
+        "not_null": [
+          "currency",
+          "customer_id",
+          "order_amount",
+          "order_id",
+          "order_timestamp",
+          "updated_at"
+        ],
+        "unique": [
+          [
+            "order_id"
+          ]
+        ]
+      },
+      "source": {
+        "format": "parquet",
+        "location_ref": "ecommerce_raw",
+        "prefix": "s3://example-mdp-dev-landing/ecommerce/orders/",
+        "provider": "s3"
+      },
+      "tags": [
+        "ecommerce",
+        "transactions"
+      ]
+    }
+  ],
+  "environment": "dev",
+  "manifest_version": "1",
+  "metadata_api_version": "mdp/v1alpha1"
+}

@@ -2,7 +2,7 @@
 
 Each row sequence within a phase is an independently reviewable change. Promote capabilities to implemented only when the exit evidence is recorded in the [handoff](project-status.md).
 
-## 0 · Repository foundation
+## 0 · Repository foundation (implemented)
 
 1. Package the CLI and exercise its public help, version and error contracts.
 2. Lock the development environment, run the quality suite and build the distribution in CI.
@@ -18,13 +18,13 @@ Exit evidence: installation, CLI smoke tests, pytest, Ruff lint and format, and 
 
 Exit evidence: examples pass, invalid and ambiguous registries fail, hostile YAML is rejected and tests require no network or credentials.
 
-## 2 · Metadata compiler
+## 2 · Metadata compiler (implemented)
 
 1. Specify typed IR, product IDs, identifier normalization and collision handling.
 2. Emit a versioned manifest with portable paths and canonical ordering. Define generated directory ownership, stale output handling and atomic writes.
 3. Add compile, logical plan and inspect commands. Compare golden outputs across environment selections, registry order and checkout roots.
 
-Exit evidence: a clean repeat compile yields byte-identical artifacts. The logical plan is readable offline. All writes stay in the designated output directory.
+Local and dev golden manifests, cross-checkout byte comparisons, compiler and CLI tests verify the Phase 2 exit criteria. Run `make check` to reproduce them. [Manifest contract](compiled-manifest.md)
 
 ## 3 · Local ingestion vertical slice
 

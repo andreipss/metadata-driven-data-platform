@@ -18,7 +18,9 @@ from .fields import (
     directory_prefix,
     relative_path,
     s3_uri,
+    validate_scale,
 )
+from .identity import product_identity
 
 
 class Named(Contract):
@@ -67,8 +69,7 @@ class DecimalColumn(Contract):
 
     @model_validator(mode="after")
     def check_scale(self) -> Self:
-        if self.scale > self.precision:
-            raise ValueError("scale must be less than or equal to precision")
+        validate_scale(self.precision, self.scale)
         return self
 
 
@@ -192,7 +193,7 @@ class DataProduct(Contract):
 
     @property
     def identity(self) -> str:
-        return f"{self.metadata.domain}.{self.metadata.name}"
+        return product_identity(self.metadata.domain, self.metadata.name)
 
 
 class Filesystem(Contract):

@@ -1,0 +1,760 @@
+{
+  "$defs": {
+    "BucketSource": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "parquet",
+          "title": "Format",
+          "type": "string"
+        },
+        "location_ref": {
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Location Ref",
+          "type": "string"
+        },
+        "prefix": {
+          "title": "Prefix",
+          "type": "string"
+        },
+        "provider": {
+          "const": "s3",
+          "title": "Provider",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "prefix",
+        "format",
+        "location_ref"
+      ],
+      "title": "BucketSource",
+      "type": "object"
+    },
+    "CompiledProduct": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "decimal": "#/$defs/DecimalField",
+                "string": "#/$defs/ScalarField",
+                "timestamp": "#/$defs/ScalarField"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/DecimalField"
+              },
+              {
+                "$ref": "#/$defs/ScalarField"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Columns",
+          "type": "array"
+        },
+        "description": {
+          "pattern": "\\S",
+          "title": "Description",
+          "type": "string"
+        },
+        "destination": {
+          "discriminator": {
+            "mapping": {
+              "duckdb": "#/$defs/DuckRelation",
+              "snowflake": "#/$defs/SnowflakeRelation"
+            },
+            "propertyName": "provider"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/DuckRelation"
+            },
+            {
+              "$ref": "#/$defs/SnowflakeRelation"
+            }
+          ],
+          "title": "Destination"
+        },
+        "domain": {
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Domain",
+          "type": "string"
+        },
+        "governance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Policy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "identity": {
+          "title": "Identity",
+          "type": "string"
+        },
+        "ingestion": {
+          "$ref": "#/$defs/FileIngestion"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "orchestration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Schedule"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "owner": {
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Owner",
+          "type": "string"
+        },
+        "primary_key": {
+          "items": {
+            "not": {
+              "enum": [
+                "by",
+                "database",
+                "from",
+                "group",
+                "join",
+                "null",
+                "order",
+                "schema",
+                "select",
+                "table",
+                "where"
+              ]
+            },
+            "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Primary Key",
+          "type": "array"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityRequirements"
+        },
+        "source": {
+          "discriminator": {
+            "mapping": {
+              "filesystem": "#/$defs/FileSource",
+              "s3": "#/$defs/BucketSource"
+            },
+            "propertyName": "provider"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/FileSource"
+            },
+            {
+              "$ref": "#/$defs/BucketSource"
+            }
+          ],
+          "title": "Source"
+        },
+        "tags": {
+          "items": {
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "identity",
+        "domain",
+        "name",
+        "owner",
+        "description",
+        "tags",
+        "source",
+        "destination",
+        "columns",
+        "primary_key",
+        "ingestion",
+        "orchestration",
+        "quality",
+        "governance"
+      ],
+      "title": "CompiledProduct",
+      "type": "object"
+    },
+    "DecimalField": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "nullable": {
+          "title": "Nullable",
+          "type": "boolean"
+        },
+        "precision": {
+          "maximum": 38,
+          "minimum": 1,
+          "title": "Precision",
+          "type": "integer"
+        },
+        "scale": {
+          "maximum": 38,
+          "minimum": 0,
+          "title": "Scale",
+          "type": "integer"
+        },
+        "type": {
+          "const": "decimal",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "nullable",
+        "type",
+        "precision",
+        "scale"
+      ],
+      "title": "DecimalField",
+      "type": "object"
+    },
+    "DuckRelation": {
+      "additionalProperties": false,
+      "properties": {
+        "database_path": {
+          "title": "Database Path",
+          "type": "string"
+        },
+        "database_ref": {
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Database Ref",
+          "type": "string"
+        },
+        "provider": {
+          "const": "duckdb",
+          "title": "Provider",
+          "type": "string"
+        },
+        "schema_name": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Schema Name",
+          "type": "string"
+        },
+        "table": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Table",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_name",
+        "table",
+        "database_ref",
+        "provider",
+        "database_path"
+      ],
+      "title": "DuckRelation",
+      "type": "object"
+    },
+    "FileIngestion": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "const": "incremental",
+          "title": "Mode",
+          "type": "string"
+        },
+        "on_schema_change": {
+          "const": "fail",
+          "title": "On Schema Change",
+          "type": "string"
+        },
+        "strategy": {
+          "const": "file_based",
+          "title": "Strategy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode",
+        "strategy",
+        "on_schema_change"
+      ],
+      "title": "FileIngestion",
+      "type": "object"
+    },
+    "FileSource": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "parquet",
+          "title": "Format",
+          "type": "string"
+        },
+        "location_ref": {
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Location Ref",
+          "type": "string"
+        },
+        "prefix": {
+          "title": "Prefix",
+          "type": "string"
+        },
+        "provider": {
+          "const": "filesystem",
+          "title": "Provider",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "prefix",
+        "format",
+        "location_ref"
+      ],
+      "title": "FileSource",
+      "type": "object"
+    },
+    "FreshnessTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Column",
+          "type": "string"
+        },
+        "max_age_minutes": {
+          "exclusiveMinimum": 0,
+          "title": "Max Age Minutes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "column",
+        "max_age_minutes"
+      ],
+      "title": "FreshnessTarget",
+      "type": "object"
+    },
+    "Policy": {
+      "additionalProperties": false,
+      "properties": {
+        "classification": {
+          "const": "internal",
+          "title": "Classification",
+          "type": "string"
+        },
+        "retention_days": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Retention Days"
+        }
+      },
+      "required": [
+        "classification",
+        "retention_days"
+      ],
+      "title": "Policy",
+      "type": "object"
+    },
+    "QualityRequirements": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted_values": {
+          "items": {
+            "$ref": "#/$defs/ValueCheck"
+          },
+          "title": "Accepted Values",
+          "type": "array"
+        },
+        "freshness": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FreshnessTarget"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "not_null": {
+          "items": {
+            "not": {
+              "enum": [
+                "by",
+                "database",
+                "from",
+                "group",
+                "join",
+                "null",
+                "order",
+                "schema",
+                "select",
+                "table",
+                "where"
+              ]
+            },
+            "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Not Null",
+          "type": "array"
+        },
+        "unique": {
+          "items": {
+            "items": {
+              "not": {
+                "enum": [
+                  "by",
+                  "database",
+                  "from",
+                  "group",
+                  "join",
+                  "null",
+                  "order",
+                  "schema",
+                  "select",
+                  "table",
+                  "where"
+                ]
+              },
+              "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "title": "Unique",
+          "type": "array"
+        }
+      },
+      "required": [
+        "not_null",
+        "unique",
+        "accepted_values",
+        "freshness"
+      ],
+      "title": "QualityRequirements",
+      "type": "object"
+    },
+    "ScalarField": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "nullable": {
+          "title": "Nullable",
+          "type": "boolean"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "timestamp"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "nullable",
+        "type"
+      ],
+      "title": "ScalarField",
+      "type": "object"
+    },
+    "Schedule": {
+      "additionalProperties": false,
+      "properties": {
+        "retries": {
+          "minimum": 0,
+          "title": "Retries",
+          "type": "integer"
+        },
+        "retry_delay_seconds": {
+          "minimum": 0,
+          "title": "Retry Delay Seconds",
+          "type": "integer"
+        },
+        "schedule": {
+          "title": "Schedule",
+          "type": "string"
+        },
+        "timezone": {
+          "const": "UTC",
+          "title": "Timezone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schedule",
+        "timezone",
+        "retries",
+        "retry_delay_seconds"
+      ],
+      "title": "Schedule",
+      "type": "object"
+    },
+    "SnowflakeRelation": {
+      "additionalProperties": false,
+      "properties": {
+        "database_name": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Database Name",
+          "type": "string"
+        },
+        "database_ref": {
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Database Ref",
+          "type": "string"
+        },
+        "provider": {
+          "const": "snowflake",
+          "title": "Provider",
+          "type": "string"
+        },
+        "schema_name": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Schema Name",
+          "type": "string"
+        },
+        "table": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Table",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_name",
+        "table",
+        "database_ref",
+        "provider",
+        "database_name"
+      ],
+      "title": "SnowflakeRelation",
+      "type": "object"
+    },
+    "ValueCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Column",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "column",
+        "values"
+      ],
+      "title": "ValueCheck",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "data_products": {
+      "items": {
+        "$ref": "#/$defs/CompiledProduct"
+      },
+      "minItems": 1,
+      "title": "Data Products",
+      "type": "array"
+    },
+    "environment": {
+      "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+      "title": "Environment",
+      "type": "string"
+    },
+    "manifest_version": {
+      "const": "1",
+      "title": "Manifest Version",
+      "type": "string"
+    },
+    "metadata_api_version": {
+      "const": "mdp/v1alpha1",
+      "title": "Metadata Api Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifest_version",
+    "metadata_api_version",
+    "environment",
+    "data_products"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

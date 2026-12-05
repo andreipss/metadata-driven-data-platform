@@ -1,6 +1,6 @@
 # Architecture
 
-The implemented control plane reads YAML, validates the v1alpha1 models and checks a selected environment’s physical bindings. The diagram describes the target system. Each arrow represents an intended dependency or artifact handoff.
+The implemented control plane loads the registry, validates the v1alpha1 contracts, resolves one environment and compiles a typed snapshot. The CLI writes manifest v1, inspects products and describes desired actions offline. Dashed edges from the compiled manifest lead to future consumers. Each arrow represents an intended dependency or artifact handoff.
 
 ```mermaid
 flowchart TD
@@ -24,9 +24,13 @@ flowchart TD
 
     CONFIG --> LOADER
 
-    IR --> TF[Terraform Input Generator]
-    IR --> DAG[Dagster Asset Factory]
-    IR --> DBT[dbt Metadata Generator]
+    IR --> MANIFEST[Canonical environment manifest]
+    IR --> LOGICAL[Logical plan]
+    IR --> INSPECT[Product inspection]
+    MANIFEST -.-> INGEST[Future ingestion adapters]
+    MANIFEST -.-> TF[Terraform Input Generator]
+    MANIFEST -.-> DAG[Dagster Asset Factory]
+    MANIFEST -.-> DBT[dbt Metadata Generator]
 
     CONFIG --> CI[GitHub Actions]
     CI --> LOADER
@@ -84,9 +88,9 @@ flowchart TD
 
 ## Reading the diagram
 
-The CLI's proposed `mdp plan` explains product intent using compiled metadata. Terraform separately compares configuration with provider state. Its plan can require credentials and can contain sensitive data. CI runs the Python checks, verifies schema drift and the example registries, and builds the Python distribution.
+The CLI's `mdp plan` explains product intent using compiled metadata. Terraform separately compares configuration with provider state. Its plan can require credentials and can contain sensitive data. CI runs the Python checks, verifies schema drift and the example registries, and builds the Python distribution.
 
-Local file locations and warehouse bindings belong to the selected environment. The compiler retains portable relative paths. An adapter resolves them against an explicit root at execution time. DuckDB exercises file ingestion and SQL locally. Snowflake stage permissions, timestamp behavior, quoted identifiers, decimal casts and COPY history need independent cloud tests.
+Local file locations and warehouse bindings belong to the selected environment. The compiler retains portable relative paths. An adapter resolves them against an explicit root at execution time. Phase 3 will exercise file ingestion and SQL locally with DuckDB. Snowflake stage permissions, timestamp behavior, quoted identifiers, decimal casts and COPY history need independent cloud tests.
 
 The dbt arrows indicate consumers of generated metadata. A generated dbt source identifies a Bronze relation, so a source test can fail before Silver is materialized.
 
@@ -97,7 +101,7 @@ Schema validation can reject an unknown column reference offline. Detecting dupl
 | Phase | Intended location and purpose |
 | --- | --- |
 | 1 | `src/metadata_platform/metadata/` for parsing, models and resolution. `schemas/` for exported contracts. `tests/fixtures/` for positive and negative registry cases. |
-| 2 | `compiler/` and `emitters/` within the package for IR construction and serialization. Generated artifacts get their own output directory and ownership policy. |
+| 2 | `compiler/` within the package owns IR construction, manifest I/O and logical planning. Generated manifests default to `artifacts/`. Provider emitters arrive with their consumers. |
 | 3 | Package `adapters/` for the first concrete ports, `examples/ecommerce/` for synthetic data, `tests/integration/` and `tests/e2e/` for ingestion and recovery. |
 | 4–5 | `transformations/dbt/` for handwritten models and generated metadata boundaries. `orchestration/dagster/` for assets and environment resources. |
 | 6–7 | `infrastructure/bootstrap/`, `environments/` and `modules/{aws,snowflake}/` under the infrastructure root for state bootstrap, roots and reusable modules. Document state ownership, IAM, KMS and teardown before deployment. |

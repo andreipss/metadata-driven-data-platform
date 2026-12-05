@@ -26,9 +26,13 @@ smoke:
 	$(RUN) mdp --version
 	$(RUN) mdp validate --env local
 	$(RUN) mdp validate --env dev
+	$(RUN) mdp compile --env local
+	$(RUN) mdp plan --env dev --json
+	$(RUN) mdp inspect ecommerce.orders --env local
 
 schemas:
 	$(RUN) python -m metadata_platform.metadata.schemas
+	$(RUN) python -m metadata_platform.compiler.schema
 
 check: lint format-check typecheck test smoke
 
