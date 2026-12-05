@@ -1,0 +1,13 @@
+api_version: mdp/v1alpha1
+kind: Environment
+metadata:
+  name: local
+spec:
+  locations:
+    ecommerce_raw:
+      type: filesystem
+      path: data/landing
+  databases:
+    ecommerce:
+      type: duckdb
+      path: data/ecommerce.duckdb

@@ -1,0 +1,44 @@
+[build-system]
+requires = ["uv_build>=0.12.21,<0.13"]
+build-backend = "uv_build"
+
+[project]
+name = "metadata-driven-data-platform"
+version = "0.1.0a0"
+description = "A declarative control plane for data products"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+dependencies = ["typer>=0.17.3,<1"]
+
+[project.scripts]
+mdp = "metadata_platform.cli:app"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.15,<3",
+    "pre-commit>=4.4,<5",
+    "pytest>=8.3,<10",
+    "pytest-cov>=6,<8",
+    "ruff>=0.11,<1",
+]
+
+[tool.uv.build-backend]
+module-name = "metadata_platform"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config --cov=metadata_platform --cov-report=term-missing"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]

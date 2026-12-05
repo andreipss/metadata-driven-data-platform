@@ -1,0 +1,13 @@
+api_version: mdp/v1alpha1
+kind: Environment
+metadata:
+  name: dev
+spec:
+  locations:
+    ecommerce_raw:
+      type: s3
+      uri: s3://example-mdp-dev-landing/ecommerce/
+  databases:
+    ecommerce:
+      type: snowflake
+      database: ecommerce_dev

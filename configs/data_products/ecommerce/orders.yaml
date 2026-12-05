@@ -1,0 +1,66 @@
+api_version: mdp/v1alpha1
+kind: DataProduct
+metadata:
+  name: orders
+  domain: ecommerce
+  owner: commerce_analytics
+  description: Customer order transactions
+  tags: [ecommerce, transactions]
+spec:
+  source:
+    type: object_storage
+    location_ref: ecommerce_raw
+    prefix: orders/
+    format: parquet
+  destination:
+    type: warehouse
+    database_ref: ecommerce
+    schema: bronze
+    table: orders
+  ingestion:
+    mode: incremental
+    strategy: file_based
+    on_schema_change: fail
+  schema:
+    columns:
+      - name: order_id
+        type: string
+        nullable: false
+      - name: customer_id
+        type: string
+        nullable: false
+      - name: order_amount
+        type: decimal
+        precision: 18
+        scale: 2
+        nullable: false
+      - name: currency
+        type: string
+        nullable: false
+      - name: order_timestamp
+        type: timestamp
+        nullable: false
+      - name: updated_at
+        type: timestamp
+        nullable: false
+    primary_key: [order_id]
+  orchestration:
+    schedule: "0 * * * *"
+    timezone: UTC
+    retries: 3
+    retry_delay_seconds: 60
+  quality:
+    freshness:
+      column: updated_at
+      max_age_minutes: 120
+    checks:
+      - type: not_null
+        columns: [order_id, customer_id]
+      - type: unique
+        columns: [order_id]
+      - type: accepted_values
+        column: currency
+        values: [EUR, USD, GBP]
+  governance:
+    classification: internal
+    retention_days: 365
