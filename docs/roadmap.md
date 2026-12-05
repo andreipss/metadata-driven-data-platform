@@ -10,7 +10,7 @@ Each row sequence within a phase is an independently reviewable change. Promote 
 
 Exit evidence: installation, CLI smoke tests, pytest, Ruff lint and format, and mypy. Record local verification separately from hosted CI.
 
-## 1 · Metadata specification and validation
+## 1 · Metadata specification and validation (implemented)
 
 1. Define strict Pydantic v2 product and environment models. Add safe single-document YAML loading, duplicate-key diagnostics, and negative fixtures.
 2. Check references, identifier/path safety, type parameters, key/column relationships, registry collisions and environment selection offline.

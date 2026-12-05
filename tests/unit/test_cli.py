@@ -22,7 +22,7 @@ def test_help_advertises_the_version_option() -> None:
     assert "--version" in result.stdout
 
 
-@pytest.mark.parametrize("arguments", [[], ["validate"], ["--unknown"]])
+@pytest.mark.parametrize("arguments", [[], ["compile"], ["--unknown"]])
 def test_usage_errors_fail_with_guidance(arguments: list[str]) -> None:
     result = runner.invoke(app, arguments)
     assert result.exit_code == 2

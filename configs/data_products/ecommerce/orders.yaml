@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../../../schemas/mdp/v1alpha1/data-product.schema.json
 api_version: mdp/v1alpha1
 kind: DataProduct
 metadata:

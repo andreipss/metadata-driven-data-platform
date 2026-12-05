@@ -1,6 +1,6 @@
 # Architecture
 
-Phase 0 supplies the CLI and development workflow. The diagram describes the target system. Each arrow represents an intended dependency or artifact handoff.
+The implemented control plane reads YAML, validates the v1alpha1 models and checks a selected environment’s physical bindings. The diagram describes the target system. Each arrow represents an intended dependency or artifact handoff.
 
 ```mermaid
 flowchart TD
@@ -84,7 +84,7 @@ flowchart TD
 
 ## Reading the diagram
 
-The CLI's proposed `mdp plan` explains product intent using compiled metadata. Terraform separately compares configuration with provider state. Its plan can require credentials and can contain sensitive data. CI in Phase 0 only checks and builds Python code.
+The CLI's proposed `mdp plan` explains product intent using compiled metadata. Terraform separately compares configuration with provider state. Its plan can require credentials and can contain sensitive data. CI runs the Python checks, verifies schema drift and the example registries, and builds the Python distribution.
 
 Local file locations and warehouse bindings belong to the selected environment. The compiler retains portable relative paths. An adapter resolves them against an explicit root at execution time. DuckDB exercises file ingestion and SQL locally. Snowflake stage permissions, timestamp behavior, quoted identifiers, decimal casts and COPY history need independent cloud tests.
 

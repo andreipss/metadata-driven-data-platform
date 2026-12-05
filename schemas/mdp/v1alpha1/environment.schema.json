@@ -1,0 +1,206 @@
+{
+  "$defs": {
+    "DuckDB": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "type": {
+          "const": "duckdb",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "path"
+      ],
+      "title": "DuckDB",
+      "type": "object"
+    },
+    "EnvironmentSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "databases": {
+          "patternProperties": {
+            "^[a-z][a-z0-9]*(_[a-z0-9]+)*$": {
+              "discriminator": {
+                "mapping": {
+                  "duckdb": "#/$defs/DuckDB",
+                  "snowflake": "#/$defs/Snowflake"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/DuckDB"
+                },
+                {
+                  "$ref": "#/$defs/Snowflake"
+                }
+              ]
+            }
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+          },
+          "title": "Databases",
+          "type": "object"
+        },
+        "locations": {
+          "patternProperties": {
+            "^[a-z][a-z0-9]*(_[a-z0-9]+)*$": {
+              "discriminator": {
+                "mapping": {
+                  "filesystem": "#/$defs/Filesystem",
+                  "s3": "#/$defs/S3"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Filesystem"
+                },
+                {
+                  "$ref": "#/$defs/S3"
+                }
+              ]
+            }
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+          },
+          "title": "Locations",
+          "type": "object"
+        }
+      },
+      "required": [
+        "locations",
+        "databases"
+      ],
+      "title": "EnvironmentSpec",
+      "type": "object"
+    },
+    "Filesystem": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "type": {
+          "const": "filesystem",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "path"
+      ],
+      "title": "Filesystem",
+      "type": "object"
+    },
+    "Named": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Named",
+      "type": "object"
+    },
+    "S3": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "s3",
+          "title": "Type",
+          "type": "string"
+        },
+        "uri": {
+          "title": "Uri",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "uri"
+      ],
+      "title": "S3",
+      "type": "object"
+    },
+    "Snowflake": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Database",
+          "type": "string"
+        },
+        "type": {
+          "const": "snowflake",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "database"
+      ],
+      "title": "Snowflake",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "api_version": {
+      "const": "mdp/v1alpha1",
+      "title": "Api Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "Environment",
+      "title": "Kind",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/Named"
+    },
+    "spec": {
+      "$ref": "#/$defs/EnvironmentSpec"
+    }
+  },
+  "required": [
+    "api_version",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "title": "Environment",
+  "type": "object"
+}

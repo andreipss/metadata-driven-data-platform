@@ -27,3 +27,4 @@ jobs:
           cd "$RUNNER_TEMP"
           mdp-wheel/bin/mdp --help
           mdp-wheel/bin/mdp --version
+          mdp-wheel/bin/mdp validate --config "$GITHUB_WORKSPACE/configs/data_products" --env local

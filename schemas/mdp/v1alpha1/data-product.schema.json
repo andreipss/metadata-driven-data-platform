@@ -1,0 +1,598 @@
+{
+  "$defs": {
+    "AcceptedValues": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Column",
+          "type": "string"
+        },
+        "type": {
+          "const": "accepted_values",
+          "title": "Type",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Values",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "type",
+        "column",
+        "values"
+      ],
+      "title": "AcceptedValues",
+      "type": "object"
+    },
+    "ColumnCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "items": {
+            "not": {
+              "enum": [
+                "by",
+                "database",
+                "from",
+                "group",
+                "join",
+                "null",
+                "order",
+                "schema",
+                "select",
+                "table",
+                "where"
+              ]
+            },
+            "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Columns",
+          "type": "array",
+          "uniqueItems": true
+        },
+        "type": {
+          "enum": [
+            "not_null",
+            "unique"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "columns"
+      ],
+      "title": "ColumnCheck",
+      "type": "object"
+    },
+    "DecimalColumn": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "nullable": {
+          "title": "Nullable",
+          "type": "boolean"
+        },
+        "precision": {
+          "maximum": 38,
+          "minimum": 1,
+          "title": "Precision",
+          "type": "integer"
+        },
+        "scale": {
+          "maximum": 38,
+          "minimum": 0,
+          "title": "Scale",
+          "type": "integer"
+        },
+        "type": {
+          "const": "decimal",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "nullable",
+        "type",
+        "precision",
+        "scale"
+      ],
+      "title": "DecimalColumn",
+      "type": "object"
+    },
+    "Destination": {
+      "additionalProperties": false,
+      "properties": {
+        "database_ref": {
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Database Ref",
+          "type": "string"
+        },
+        "schema": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Schema",
+          "type": "string"
+        },
+        "table": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Table",
+          "type": "string"
+        },
+        "type": {
+          "const": "warehouse",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "database_ref",
+        "schema",
+        "table"
+      ],
+      "title": "Destination",
+      "type": "object"
+    },
+    "Freshness": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Column",
+          "type": "string"
+        },
+        "max_age_minutes": {
+          "exclusiveMinimum": 0,
+          "title": "Max Age Minutes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "column",
+        "max_age_minutes"
+      ],
+      "title": "Freshness",
+      "type": "object"
+    },
+    "Governance": {
+      "additionalProperties": false,
+      "properties": {
+        "classification": {
+          "const": "internal",
+          "title": "Classification",
+          "type": "string"
+        },
+        "retention_days": {
+          "exclusiveMinimum": 0,
+          "title": "Retention Days",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "classification"
+      ],
+      "title": "Governance",
+      "type": "object"
+    },
+    "Ingestion": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "const": "incremental",
+          "title": "Mode",
+          "type": "string"
+        },
+        "on_schema_change": {
+          "const": "fail",
+          "title": "On Schema Change",
+          "type": "string"
+        },
+        "strategy": {
+          "const": "file_based",
+          "title": "Strategy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode",
+        "strategy",
+        "on_schema_change"
+      ],
+      "title": "Ingestion",
+      "type": "object"
+    },
+    "Orchestration": {
+      "additionalProperties": false,
+      "properties": {
+        "retries": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Retries",
+          "type": "integer"
+        },
+        "retry_delay_seconds": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Retry Delay Seconds",
+          "type": "integer"
+        },
+        "schedule": {
+          "title": "Schedule",
+          "type": "string"
+        },
+        "timezone": {
+          "const": "UTC",
+          "title": "Timezone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schedule",
+        "timezone"
+      ],
+      "title": "Orchestration",
+      "type": "object"
+    },
+    "ProductMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "pattern": "\\S",
+          "title": "Description",
+          "type": "string"
+        },
+        "domain": {
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Domain",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "owner": {
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Owner",
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "name",
+        "domain",
+        "owner",
+        "description"
+      ],
+      "title": "ProductMetadata",
+      "type": "object"
+    },
+    "ProductSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "decimal": "#/$defs/DecimalColumn",
+                "string": "#/$defs/SimpleColumn",
+                "timestamp": "#/$defs/SimpleColumn"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/SimpleColumn"
+              },
+              {
+                "$ref": "#/$defs/DecimalColumn"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Columns",
+          "type": "array"
+        },
+        "primary_key": {
+          "items": {
+            "not": {
+              "enum": [
+                "by",
+                "database",
+                "from",
+                "group",
+                "join",
+                "null",
+                "order",
+                "schema",
+                "select",
+                "table",
+                "where"
+              ]
+            },
+            "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Primary Key",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "columns"
+      ],
+      "title": "ProductSchema",
+      "type": "object"
+    },
+    "ProductSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "destination": {
+          "$ref": "#/$defs/Destination"
+        },
+        "governance": {
+          "$ref": "#/$defs/Governance"
+        },
+        "ingestion": {
+          "$ref": "#/$defs/Ingestion"
+        },
+        "orchestration": {
+          "$ref": "#/$defs/Orchestration"
+        },
+        "quality": {
+          "$ref": "#/$defs/Quality"
+        },
+        "schema": {
+          "$ref": "#/$defs/ProductSchema"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "source",
+        "destination",
+        "ingestion",
+        "schema"
+      ],
+      "title": "ProductSpec",
+      "type": "object"
+    },
+    "Quality": {
+      "additionalProperties": false,
+      "properties": {
+        "checks": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "accepted_values": "#/$defs/AcceptedValues",
+                "not_null": "#/$defs/ColumnCheck",
+                "unique": "#/$defs/ColumnCheck"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ColumnCheck"
+              },
+              {
+                "$ref": "#/$defs/AcceptedValues"
+              }
+            ]
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "freshness": {
+          "$ref": "#/$defs/Freshness"
+        }
+      },
+      "title": "Quality",
+      "type": "object"
+    },
+    "SimpleColumn": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "not": {
+            "enum": [
+              "by",
+              "database",
+              "from",
+              "group",
+              "join",
+              "null",
+              "order",
+              "schema",
+              "select",
+              "table",
+              "where"
+            ]
+          },
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "nullable": {
+          "title": "Nullable",
+          "type": "boolean"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "timestamp"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "nullable",
+        "type"
+      ],
+      "title": "SimpleColumn",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "parquet",
+          "title": "Format",
+          "type": "string"
+        },
+        "location_ref": {
+          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+          "title": "Location Ref",
+          "type": "string"
+        },
+        "prefix": {
+          "title": "Prefix",
+          "type": "string"
+        },
+        "type": {
+          "const": "object_storage",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "location_ref",
+        "prefix",
+        "format"
+      ],
+      "title": "Source",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "api_version": {
+      "const": "mdp/v1alpha1",
+      "title": "Api Version",
+      "type": "string"
+    },
+    "kind": {
+      "const": "DataProduct",
+      "title": "Kind",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/ProductMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/ProductSpec"
+    }
+  },
+  "required": [
+    "api_version",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "title": "DataProduct",
+  "type": "object"
+}
